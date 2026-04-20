@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pixel Quest - Hyper Platformer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="overlay" id="intro-screen">
+    <div class="panel">
+      <h1>PIXEL QUEST</h1>
+      <p>Remastered - Ultra HD</p>
+      <button id="start-button">INICIAR JUEGO</button>
+      <div class="hint">Usa ← → para mover y ↑ / Espacio para saltar</div>
+      <div class="store">Nivel actual guardado: <span id="saved-level">1</span></div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="gameover-screen">
+    <div class="panel">
+      <h1>GAME OVER</h1>
+      <div class="stats">
+        <div><strong>PUNTOS</strong><span id="final-score">0</span></div>
+        <div><strong>NIVEL ALCANZADO</strong><span id="final-level">1</span></div>
+      </div>
+      <button id="retry-button">REINTENTAR</button>
+      <button id="menu-button">MENU PRINCIPAL</button>
+    </div>
+  </div>
+
+  <div class="ui top-ui">
+    <span>Score: <strong id="score-label">0</strong></span>
+    <span>Vidas: <strong id="lives-label">3</strong></span>
+    <span>Nivel: <strong id="level-label">1</strong></span>
+  </div>
+
+  <canvas id="game-canvas" width="960" height="540"></canvas>
+
+  <div class="touch-controls hidden" id="touch-controls">
+    <button id="left-btn">◀</button>
+    <button id="jump-btn">▲</button>
+    <button id="right-btn">▶</button>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
