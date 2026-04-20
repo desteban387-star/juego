@@ -251,8 +251,11 @@ function loop() {
     createSound('square', 260, 0.08, 0.16);
   }
   player.vy += gravity;
+  if (player.vy > 20) player.vy = 20; // Cap falling speed to prevent falling through platforms
   player.x += player.vx;
   player.y += player.vy;
+
+  const bob = Math.sin(Date.now() * 0.01) * 2;
 
   if (player.x < 0) player.x = 0;
   if (player.x + player.width > gameState.width) player.x = gameState.width - player.width;
@@ -263,12 +266,28 @@ function loop() {
       platform.x = platform.originX + Math.sin(Date.now() * 0.001 * platform.speed) * platform.range;
     }
     const collision = rectsIntersect(player, platform);
-    if (collision && player.vy >= 0 && player.y + player.height - player.vy <= platform.y + 8) {
+    if (collision && player.vy >= 0) {
       player.y = platform.y - player.height;
       player.vy = 0;
       player.grounded = true;
     }
   });
+
+  // Additional check to ensure player lands on platforms
+  gameState.platforms.forEach(platform => {
+    if (player.y + player.height >= platform.y && player.y < platform.y + platform.h && player.x < platform.x + platform.w && player.x + player.width > platform.x && player.vy >= 0) {
+      player.y = platform.y - player.height;
+      player.vy = 0;
+      player.grounded = true;
+    }
+  });
+
+  // Ensure player doesn't fall through the ground
+  if (player.y + player.height >= 500 && player.vy >= 0) {
+    player.y = 500 - player.height;
+    player.vy = 0;
+    player.grounded = true;
+  }
 
   gameState.enemies.forEach(enemy => {
     const rangeMin = enemy.originX - enemy.range / 2;
@@ -277,28 +296,14 @@ function loop() {
     if (enemy.x < rangeMin || enemy.x > rangeMax) {
       enemy.dir *= -1;
     }
-    if (rectsIntersect(player, enemy)) {
-      if (player.vy > 2 && player.y + player.height - enemy.y < 20) {
-        gameState.score += 50;
-        createSound('triangle', 380, 0.08, 0.17);
-        spawnParticle(enemy.x + enemy.w/2, enemy.y + enemy.h/2, colors.enemy);
-        enemy.x = enemy.originX;
-      } else {
-        if (!gameState.invincible) {
-          gameState.lives -= 1;
-          gameState.invincible = 30;
-          createSound('sawtooth', 140, 0.16, 0.18);
-          player.x = 100;
-          player.y = 380;
-        }
-      }
+    if (rectsIntersect({ x: player.x, y: player.y + bob, w: player.width, h: player.height }, { x: enemy.x - 5, y: enemy.y - 5, w: enemy.w + 10, h: enemy.h + 10 })) {
+      gameState.lives -= 1;
+      createSound('sawtooth', 140, 0.16, 0.18);
     }
   });
 
-  if (gameState.invincible > 0) gameState.invincible -= 1;
-
   gameState.stars.forEach(star => {
-    if (!star.collected && rectsIntersect(player, { x: star.x - 10, y: star.y - 10, w: 20, h: 20 })) {
+    if (!star.collected && rectsIntersect({ x: player.x, y: player.y + bob, w: player.width, h: player.height }, { x: star.x - 10, y: star.y - 10, w: 20, h: 20 })) {
       star.collected = true;
       gameState.score += 30;
       createSound('triangle', 720, 0.1, 0.15);
@@ -307,7 +312,7 @@ function loop() {
   });
 
   const current = levels[Math.min(gameState.level - 1, levels.length - 1)];
-  if (rectsIntersect(player, current.goal)) {
+  if (rectsIntersect({ x: player.x, y: player.y + bob, w: player.width, h: player.height }, current.goal)) {
     createSound('square', 520, 0.12, 0.16);
     nextLevel();
   }
